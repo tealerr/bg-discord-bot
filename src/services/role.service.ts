@@ -1,4 +1,5 @@
 import type { Guild, Role } from 'discord.js';
+import type { WorkspaceRoleConfig } from '../types.js';
 
 export async function createRole(guild: Guild, name: string, color?: number): Promise<Role> {
   const existing = guild.roles.cache.find((role) => role.name.toLowerCase() === name.toLowerCase());
@@ -21,23 +22,30 @@ export async function deleteRole(guild: Guild, name: string): Promise<Role> {
 
 export async function createWorkspaceRoles(
   guild: Guild,
-  roleNames: string[],
+  roleConfigs: (string | WorkspaceRoleConfig)[],
 ): Promise<Map<string, Role>> {
   const roleMap = new Map<string, Role>();
 
-  for (const roleName of roleNames) {
-    let role = guild.roles.cache.find((r) => r.name === roleName);
+  for (const roleConfig of roleConfigs) {
+    const config = typeof roleConfig === 'string' ? { name: roleConfig } : roleConfig;
+    const validNames = [config.name, ...(config.previousNames ?? [])];
+    const existing = guild.roles.cache.find((role) => validNames.includes(role.name));
+    const editOptions = {
+      name: config.name,
+      ...(config.color === undefined ? {} : { color: config.color }),
+      ...(config.hoist === undefined ? {} : { hoist: config.hoist }),
+      ...(config.mentionable === undefined ? {} : { mentionable: config.mentionable }),
+      ...(config.permissions === undefined ? {} : { permissions: config.permissions }),
+    };
 
-    if (!role) {
-      role = await guild.roles.create({
-        name: roleName,
-        mentionable: false,
-      });
+    const role = existing
+      ? await existing.edit(editOptions)
+      : await guild.roles.create({ ...editOptions, reason: 'Created by the workspace setup command' });
 
-      console.log(`Created role: ${roleName}`);
-    }
+    if (!existing) console.log(`Created role: ${config.name}`);
+    else if (existing.name !== config.name) console.log(`Renamed role: ${existing.name} -> ${config.name}`);
 
-    roleMap.set(roleName, role);
+    roleMap.set(config.name, role);
   }
 
   return roleMap;
