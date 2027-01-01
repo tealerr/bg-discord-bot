@@ -74,7 +74,7 @@ bun run format:check
 | `/channels create name:<ชื่อ> type:<text/voice>` | สร้างห้องข้อความหรือห้องเสียง | Manage Channels |
 | `/channels delete name:<ชื่อ>` | ลบ channel ตามชื่อ | Manage Channels |
 
-`/setup` อ้างอิงการตั้งค่าจาก `src/config/workspace.ts` โดย `roles` ระบุ roles ที่ต้องมี และแต่ละรายการใน `categories` ระบุชื่อหมวด, roles ที่เข้าถึงได้, `channels` สำหรับห้องข้อความ และ `voiceChannels` สำหรับห้องเสียง
+ค่า workspace ถูกแยกไว้ใต้ `src/config/`: `roles.ts` เก็บ role config, `categories/` เก็บ config ของแต่ละหมวด และ `workspace.ts` รวมรายการทั้งหมดให้ `/setup` ใช้ โดย category แต่ละไฟล์ระบุชื่อหมวด, roles ที่เข้าถึงได้, `channels` สำหรับห้องข้อความ และ `voiceChannels` สำหรับห้องเสียง
 
 `/setup` ทำงานแบบ upsert: ถ้าพบ role, category หรือ channel ที่ตรงกับ config จะอัปเดต resource เดิม; ถ้าไม่พบจึงสร้างใหม่ การเปลี่ยนชื่อให้ใส่ชื่อเดิมใน `previousNames` เพื่อให้ระบบหาแล้ว rename ของเดิมได้ เช่น:
 
@@ -99,9 +99,12 @@ categories: [
 
 ```text
 src/
-├── commands/    # Slash commands
-├── config/      # Workspace roles และ categories
-├── events/      # Discord ready และ interaction handlers
-├── services/    # การสร้างและจัดการ roles/channels
-└── index.ts     # จุดเริ่มต้นของบอท
+├── commands/             # Slash commands
+├── config/
+│   ├── categories/       # Config แยกตาม category/team
+│   ├── roles.ts          # Workspace roles
+│   └── workspace.ts      # รวม config สำหรับ /setup
+├── events/               # Discord ready และ interaction handlers
+├── services/             # การสร้างและจัดการ roles/channels
+└── index.ts              # จุดเริ่มต้นของบอท
 ```
