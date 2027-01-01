@@ -2,8 +2,9 @@ import { REST, Routes, type Client } from 'discord.js';
 import setupCommand from '../commands/setup.js';
 import rolesCommand from '../commands/roles.js';
 import channelsCommand from '../commands/channels.js';
+import jiraTaskCommand from '../commands/jira-task.js';
 
-const commands = [setupCommand, rolesCommand, channelsCommand];
+const commands = [setupCommand, rolesCommand, channelsCommand, jiraTaskCommand];
 
 export async function onReady(client: Client<true>): Promise<void> {
   const token = process.env.DISCORD_TOKEN;
