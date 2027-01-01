@@ -1,0 +1,26 @@
+bg-discord-bot/
+├── src/
+│   ├── commands/
+│   │   ├── setup.ts
+│   │   ├── roles.ts
+│   │   └── channels.ts
+│   ├── events/
+│   │   ├── ready.ts
+│   │   └── interactionCreate.ts
+│   ├── services/
+│   │   ├── role.service.ts
+│   │   └── channel.service.ts
+│   ├── config/
+│   │   └── workspace.ts
+│   └── index.ts
+├── .env
+├── .gitignore
+├── package.json
+└── tsconfig.json
+
+
+//tech stack
+- Node.js 22
+- TypeScript
+- Discord.js v14
+- dotenv
